@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html class="dark" lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Level Up Africa - Quiz Interface</title>
+    <!-- Tailwind CSS with Stitch Configuration -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&amp;family=Inter:wght@400;700&amp;display=swap" rel="stylesheet"/>
+    <script>
+      tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              colors: {
+                  primary: "#4be277",
+                  "primary-fixed": "#6bff8f",
+                  "primary-fixed-dim": "#4ae176",
+                  "primary-container": "#22c55e",
+                  "on-primary-container": "#004b1e",
+                  "secondary-container": "#ec6a06",
+                  background: "#0b1326",
+                  "surface-dim": "#0b1326",
+                  "on-surface": "#dae2fd",
+                  "on-surface-variant": "#bccbb9",
+                  "surface-bright": "#31394d",
+                  "surface-container-high": "#222a3d",
+                  tertiary: "#afc7ff",
+                  "tertiary-container": "#82abff",
+                  "tertiary-fixed-dim": "#adc6ff",
+                  error: "#ffb4ab",
+                  warning: "#f59e0b"
+              },
+              fontFamily: {
+                  "headline": ["Montserrat", "sans-serif"],
+                  "body": ["Inter", "sans-serif"]
+              }
+            }
+          }
+      }
+    </script>
+    <style>
+        /* Custom Glassmorphism Utilities from Stitch */
+        .glass-panel {
+            background: rgba(19, 27, 46, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+        }
+        .glass-panel-active {
+            background: rgba(19, 27, 46, 0.8);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(75, 226, 119, 0.4);
+            box-shadow: 0 0 20px -5px rgba(75, 226, 119, 0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+        }
+        .glass-button {
+            background: rgba(45, 52, 73, 0.4);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+        .glass-button:hover:not(:disabled) {
+            background: rgba(45, 52, 73, 0.6);
+            border-color: rgba(75, 226, 119, 0.2);
+            box-shadow: 0 0 15px rgba(75, 226, 119, 0.1);
+        }
+        .glass-button.correct {
+            background: rgba(75, 226, 119, 0.15) !important;
+            border: 1px solid rgba(75, 226, 119, 0.6) !important;
+            box-shadow: 0 0 20px rgba(75, 226, 119, 0.3), inset 0 0 10px rgba(75, 226, 119, 0.1) !important;
+        }
+        .glass-button.wrong {
+            background: rgba(255, 180, 171, 0.15) !important;
+            border: 1px solid rgba(255, 180, 171, 0.6) !important;
+        }
+        /* Glowing Progress Bar */
+        .progress-glow {
+            box-shadow: 0 0 15px rgba(75, 226, 119, 0.6);
+        }
+        .progress-bloom {
+            box-shadow: 0 0 10px #fff, 0 0 20px #4be277;
+        }
+        /* Circular Timer Glow */
+        .timer-glow { filter: drop-shadow(0 0 8px rgba(236, 106, 6, 0.6)); }
+        .pulse-ring { animation: pulse 2s infinite cubic-bezier(0.4, 0, 0.6, 1); }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: .5; transform: scale(1.05); }
+        }
+        /* Fade transition for screens */
+        .screen { display: none; opacity: 0; transition: opacity 0.4s ease; }
+        .screen.active { display: flex; opacity: 1; }
+        .screen.hidden { display: none !important; }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen font-body overflow-x-hidden relative">
+
+    <!-- Ambient Background Lighting -->
+    <div class="fixed inset-0 pointer-events-none z-0">
+        <div class="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] bg-primary rounded-full mix-blend-screen filter blur-[120px] opacity-10"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] bg-tertiary-container rounded-full mix-blend-screen filter blur-[150px] opacity-5"></div>
+    </div>
+
+    <main class="relative z-10 p-6 max-w-4xl mx-auto min-h-screen flex flex-col justify-center items-center w-full">
+        
+        <!-- Start Screen -->
+        <section id="start-screen" class="screen active flex-col items-center w-full text-center">
+            <div class="glass-panel rounded-2xl p-8 md:p-12 w-full max-w-2xl relative overflow-hidden">
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
+                <div class="inline-flex items-center px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20 mb-6 relative z-10">
+                    <span class="text-xs font-bold text-primary tracking-widest uppercase">Innovation & Tech</span>
+                </div>
+                <h1 class="font-headline text-4xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-fixed mb-4 relative z-10">Level Up Africa</h1>
+                <p class="font-body text-on-surface-variant text-lg mb-8 relative z-10">Testez vos connaissances sur l'écosystème tech en plein essor en Afrique, de l'innovation des startups aux paiements mobiles.</p>
+                <button id="start-btn" class="bg-gradient-to-r from-primary to-primary-fixed hover:from-primary-fixed hover:to-primary text-on-primary-container font-headline font-bold py-4 px-8 rounded-xl shadow-[0_0_20px_rgba(75,226,119,0.4)] hover:shadow-[0_0_30px_rgba(75,226,119,0.6)] transition-all scale-95 hover:scale-100 flex items-center justify-center gap-2 mx-auto relative z-10">
+                    Commencer le Quiz
+                    <span class="material-symbols-outlined">arrow_forward</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Quiz Screen -->
+        <section id="quiz-screen" class="screen hidden flex-col w-full">
+            
+            <header class="mb-8 w-full">
+                <div class="flex justify-between items-end mb-2">
+                    <span id="question-counter" class="text-xs font-bold text-on-surface-variant uppercase tracking-widest">Question 1/20</span>
+                    <span id="score-display" class="text-xs font-bold text-primary uppercase tracking-widest">Score: 0</span>
+                </div>
+                <!-- Progress Bar -->
+                <div class="h-1.5 w-full bg-surface-container-high rounded-full overflow-hidden relative">
+                    <div id="progress-bar" class="absolute top-0 left-0 h-full w-[5%] bg-gradient-to-r from-primary to-primary-fixed progress-glow rounded-full transition-all duration-300">
+                        <div class="absolute right-0 top-1/2 -translate-y-1/2 w-2 h-2 bg-white rounded-full progress-bloom"></div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="w-full flex justify-end mb-4 relative z-20">
+                <div class="relative w-16 h-16 flex items-center justify-center">
+                    <svg class="absolute inset-0 w-full h-full transform -rotate-90 timer-glow" viewBox="0 0 36 36">
+                        <path class="text-surface-variant" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-width="2"></path>
+                        <path id="timer-ring" class="text-secondary-container pulse-ring transition-all duration-1000" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="100, 100" stroke-linecap="round" stroke-width="2.5"></path>
+                    </svg>
+                    <span id="time-left" class="font-headline font-bold text-on-surface relative z-10 text-lg">15s</span>
+                </div>
+            </div>
+
+            <div class="glass-panel-active rounded-xl w-full p-6 md:p-10 mb-8 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+                <div class="absolute -top-10 -left-10 w-32 h-32 bg-primary/10 rounded-full blur-2xl"></div>
+                <h2 id="question-text" class="font-headline text-2xl text-on-surface mb-0 leading-tight font-semibold relative z-10">Question text ?</h2>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full relative z-10">
+                <!-- Options injected by JS -->
+            </div>
+
+            <div class="mt-6 text-center min-h-[30px] relative z-10">
+                <p id="feedback-message" class="hidden font-headline font-semibold text-lg opacity-0 transition-opacity duration-300"></p>
+            </div>
+
+        </section>
+
+        <!-- Result Screen -->
+        <section id="result-screen" class="screen hidden flex-col items-center w-full text-center">
+            <div class="glass-panel rounded-2xl p-8 md:p-12 w-full max-w-md relative overflow-hidden flex flex-col items-center">
+                <div id="result-icon" class="text-6xl mb-6 relative z-10">🏆</div>
+                <h2 class="font-headline text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-fixed mb-6 relative z-10">Quiz Terminé</h2>
+                
+                <div class="bg-surface-dim/50 rounded-xl p-6 w-full border border-white/5 mb-6 relative z-10">
+                    <span class="text-on-surface-variant text-sm font-bold uppercase tracking-widest block mb-2">Votre Score</span>
+                    <div class="font-headline text-5xl font-black text-primary"><span id="final-score">0</span> / 20</div>
+                </div>
+
+                <p id="result-message" class="font-body text-on-surface-variant mb-8 leading-relaxed relative z-10"></p>
+                
+                <button id="restart-btn" class="glass-button w-full hover:bg-primary/20 text-on-surface font-headline font-bold py-4 px-8 rounded-xl flex items-center justify-center gap-2 relative z-10">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Rejouer
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script src="questions.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
